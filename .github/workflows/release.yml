@@ -1,0 +1,104 @@
+name: Release
+
+# Push a tag like v0.2.0 (matching the workspace version) to publish a release
+# with the desktop installers and standalone CLI binaries. The apps check
+# GitHub's "latest release" for updates.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: ${{ matrix.target }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            gui: nsis
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            gui: dmg
+          - os: macos-latest
+            target: x86_64-apple-darwin
+            gui: dmg
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tag matches workspace version
+        shell: bash
+        run: |
+          want="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          if [ "${GITHUB_REF_NAME#v}" != "$want" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match workspace version $want"
+            exit 1
+          fi
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Build CLI
+        run: cargo build --release --locked -p sshsync --target ${{ matrix.target }}
+
+      - name: Stage CLI binary
+        shell: bash
+        run: |
+          mkdir -p dist
+          ext=""; [ "${{ runner.os }}" = "Windows" ] && ext=".exe"
+          cp "target/${{ matrix.target }}/release/sshsync$ext" "dist/sshsync-${{ matrix.target }}$ext"
+
+      - name: Build desktop app
+        if: matrix.gui
+        run: cargo build --release --locked -p sshsync-gui --target ${{ matrix.target }}
+
+      - name: Install cargo-packager
+        if: matrix.gui
+        run: cargo install cargo-packager --version 0.11.8 --locked
+
+      - name: Package installer
+        if: matrix.gui
+        shell: bash
+        run: |
+          cargo packager -p sshsync-gui --release --target ${{ matrix.target }} \
+            --formats ${{ matrix.gui }} --out-dir "$GITHUB_WORKSPACE/dist-pkg"
+          find dist-pkg -maxdepth 1 \( -name '*-setup.exe' -o -name '*.dmg' \) -exec cp {} dist/ \;
+          ls -l dist
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-${{ matrix.target }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: dist-*
+          merge-multiple: true
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -l dist
+          (cd dist && sha256sum * > SHA256SUMS.txt)
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "sshsync ${GITHUB_REF_NAME#v}" --generate-notes --verify-tag

@@ -1,0 +1,11 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/cli", "crates/gui"]
+# crates/gui (GPUI) is built natively on Windows: Linux needs X11/Wayland dev libraries.
+default-members = ["crates/core", "crates/cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+repository = "https://github.com/diantowa/sshsync"

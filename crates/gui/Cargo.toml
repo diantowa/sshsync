@@ -1,0 +1,31 @@
+[package]
+name = "sshsync-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[[bin]]
+name = "sshsync-gui"
+path = "src/main.rs"
+
+[dependencies]
+gpui = "0.2.2"
+unicode-segmentation = "1.12"
+sshsync-core = { version = "0.1.0", path = "../core" }
+
+# Installers, built in CI with cargo-packager (NSIS setup.exe on Windows, .dmg on macOS).
+[package.metadata.packager]
+product-name = "sshsync"
+identifier = "io.github.diantowa.sshsync"
+description = "Sync & manage SSH keys across Windows, WSL and other devices"
+category = "DeveloperTool"
+icons = ["assets/icon-32.png", "assets/icon-128.png", "assets/icon-256.png", "assets/icon-512.png", "assets/icon-1024.png"]
+binaries = [{ path = "sshsync-gui", main = true }]
+
+[package.metadata.packager.nsis]
+installer-icon = "assets/icon.ico"
+installer-mode = "currentUser"
+
+[package.metadata.packager.macos]
+minimum-system-version = "11.0"
