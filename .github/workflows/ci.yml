@@ -49,3 +49,5 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Clippy
         run: cargo clippy -p sshsync-gui -- -D warnings
+      - name: Build (links the executable)
+        run: cargo build -p sshsync-gui
