@@ -310,12 +310,7 @@ impl SshSync {
                             .text_color(gpui::white())
                             .child("s"),
                     )
-                    .child(
-                        div()
-                            .text_size(px(15.))
-                            .wordmark()
-                            .child("sshsync"),
-                    ),
+                    .child(div().text_size(px(15.)).wordmark().child("sshsync")),
             )
             .child(
                 div()
@@ -386,12 +381,7 @@ impl SshSync {
                                     .text_color(faint())
                                     .child(if self.creds_open { "▼" } else { "▶" }),
                             )
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .heading()
-                                    .child("Credentials"),
-                            )
+                            .child(div().flex_1().heading().child("Credentials"))
                             .when(warn, |d| d.child(dot(accent(), 7.)))
                             .child(pill(keys.len().to_string()))
                             .on_click(cx.listener(|this, _: &ClickEvent, _, cx| {
@@ -675,17 +665,9 @@ impl SshSync {
                             .px(px(14. * z))
                             .cursor_grab()
                             .text_size(px(12. * z))
-                            .child(
-                                div()
-                                    .heading_strong()
-                                    .whitespace_nowrap()
-                                    .child(
-                                        n.label
-                                            .clone()
-                                            .unwrap_or_else(|| id.clone())
-                                            .to_uppercase(),
-                                    ),
-                            )
+                            .child(div().heading_strong().whitespace_nowrap().child(
+                                n.label.clone().unwrap_or_else(|| id.clone()).to_uppercase(),
+                            ))
                             .child(div().text_color(faint()).text_size(px(11. * z)).child(kind))
                             .when_some(n.cidr.clone(), |d, c| {
                                 d.child(
@@ -868,12 +850,7 @@ impl SshSync {
                                     .child(a.clone()),
                             )
                             .when(missing, |d| {
-                                d.child(
-                                    div()
-                                        .text_color(accent())
-                                        .heading_strong()
-                                        .child("!"),
-                                )
+                                d.child(div().text_color(accent()).heading_strong().child("!"))
                             }),
                     )
                     .child(
@@ -1085,12 +1062,7 @@ impl SshSync {
                                 .items_center()
                                 .gap(px(8.))
                                 .child(dot(self.reach_color(a), 7.))
-                                .child(
-                                    div()
-                                        .flex_1()
-                                        .heading_strong()
-                                        .child(a.clone()),
-                                )
+                                .child(div().flex_1().heading_strong().child(a.clone()))
                                 .when_some(h.key.clone(), |d, k| {
                                     d.child(
                                         div()
@@ -1149,12 +1121,7 @@ impl SshSync {
                             .items_baseline()
                             .gap(px(10.))
                             .cursor_pointer()
-                            .child(
-                                div()
-                                    .text_size(px(14.))
-                                    .heading_strong()
-                                    .child(title),
-                            )
+                            .child(div().text_size(px(14.)).heading_strong().child(title))
                             .child(div().text_size(px(11.5)).text_color(faint()).child(sub))
                             .child(pill(hosts.len().to_string()))
                             .on_click(cx.listener(move |this, _: &ClickEvent, _, cx| {
@@ -1211,11 +1178,7 @@ impl SshSync {
                             div()
                                 .flex()
                                 .gap(px(6.))
-                                .child(
-                                    div()
-                                        .mono_strong()
-                                        .child(subject.clone()),
-                                )
+                                .child(div().mono_strong().child(subject.clone()))
                                 .child(div().text_color(muted()).child(msg.clone())),
                         ),
                     )
@@ -1331,12 +1294,7 @@ impl SshSync {
                             .items_center()
                             .gap(px(8.))
                             .child(dot(key_color(name), 9.))
-                            .child(
-                                div()
-                                    .flex_1()
-                                    .mono_strong()
-                                    .child(name.clone()),
-                            ),
+                            .child(div().flex_1().mono_strong().child(name.clone())),
                     )
                     .when_some(info.clone(), |d, i| {
                         d.child(
